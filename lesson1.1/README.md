@@ -1,0 +1,20 @@
+
+### Web3 配置
+
+**Wagmi 配置** (`src/lib/wagmi.ts`):
+- 配置 Sepolia 测试网
+- 设置 RPC 节点
+- 配置 RainbowKit 钱包连接
+
+**合约地址** (`src/lib/constants.ts`):
+- PoolManager: `0xddC12b3F9F7C91C79DA7433D8d212FB78d609f7B`
+- PositionManager: `0xbe766Bf20eFfe431829C5d5a2744865974A0B610`
+- SwapRouter: `0xD2c220143F5784b3bD84ae12747d97C8A36CeCB2`
+
+**测试代币**:
+- MNA: `0x4798388e3adE569570Df626040F07DF71135C48E`
+- MNB: `0x5A4eA3a013D42Cfd1B1609d19f6eA998EeE06D30`
+- MNC: `0x86B5df6FF459854ca91318274E47F4eEE245CF28`
+- MND: `0x7af86B1034AC4C925Ef5C3F637D1092310d83F03`
+
+---
