@@ -7,12 +7,7 @@ import { Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ConnectWalletButton } from './ConnectWalletButton'
 
-const navItems = [
-  { name: '交易', href: '/' },
-  { name: '池子', href: '/pools' },
-  { name: '流动性', href: '/liquidity' },
-  { name: '持仓', href: '/positions' },
-]
+const navItems: { name: string; href: string }[] = []
 
 export default function Navbar() {
   const pathname = usePathname()

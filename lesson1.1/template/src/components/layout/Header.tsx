@@ -5,14 +5,8 @@ import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { cn } from '@/lib/utils'
-import { ThemeToggle } from './ThemeToggle'
 
-const navigation = [
-  { name: '交换', href: '/' },
-  { name: '流动性池', href: '/pools' },
-  { name: '头寸', href: '/positions' },
-  { name: '发射', href: '/release' },
-]
+const navigation: { name: string; href: string }[] = []
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
