@@ -1,5 +1,5 @@
 @import "tailwindcss";
-
+/* 只要你在 :root（或任何作用域）里把变量定义好了，就可以在 Tailwind 的任意值语法里直接调用，不需要再额外写一层 CSS 类 */
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -91,4 +91,26 @@ body {
   transition-property: background-color, border-color, color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+}
+.FormLabel {
+  display: block;
+  font-size: 14px;
+  color: var(--muted-foreground);
+  margin-bottom: 2px;
+  font-weight: bold;
+}
+.FormMessage {
+  font-size: 12px;
+  color: #ef4444;
+}
+
+/* @layer components 告诉 Tailwind：“我这块代码属于 ‘组件层’，
+请把它一起编译到最终 CSS，并且 让 utility 层能覆盖它。”
+@apply 是 Tailwind 提供的 “把原子类拼装到一个自定义选择器里” 的语法糖。 */
+@layer components {
+  .Input {
+    @apply w-full px-4 py-3 rounded-lg border border-gray-300 
+           focus:ring-2 focus:ring-blue-500 focus:border-transparent 
+           outline-none transition-all;
+  }
 }
