@@ -39,11 +39,11 @@ export default function LiquidityManager() {
         }),
       }).then((res) => res.json());
       console.log("response", response, token0address, token1address);
-      if (response.exists) {
-        setStep("Reuse");
-      } else {
-        setStep("NotFound");
-      }
+      // if (response.exists) {
+      //   setStep("Reuse");
+      // } else {
+      //   setStep("NotFound");
+      // }
       //读取两种代币信息
       setPool({
         ...response,
@@ -51,6 +51,12 @@ export default function LiquidityManager() {
         token0: token0address,
         token1: token1address,
       });
+      return {
+        ...response,
+        selectedFee,
+        token0: token0address,
+        token1: token1address,
+      };
     } catch (error) {
       console.error("搜索池子失败:", error);
     }
@@ -152,7 +158,9 @@ export default function LiquidityManager() {
             <ReusePool poolInfo={pool} makeChoice={makeChoice} />
           )}
           {step === "NotFound" && <NotFound makeChoice={makeChoice} />}
-          {step === "choosPair" && <ChoosePair searchPool={searchPool} />}
+          {step === "choosPair" && (
+            <ChoosePair searchPool={searchPool} makeChoice={makeChoice} />
+          )}
           {step === "addLiquidity" && (
             <AddLiquidity
               poolInfo={pool}

@@ -9,15 +9,40 @@ type ChoosePairProps = {
     token0address: string;
     token1address: string;
     selectedFee?: number;
-  }) => Promise<void>;
+  }) => Promise<any>;
 };
-export default function ChoosePair({ searchPool }: ChoosePairProps) {
+export default function ChoosePair({
+  searchPool,
+  makeChoice,
+}: {
+  searchPool: ({
+    token0address,
+    token1address,
+    selectedFee,
+  }: {
+    token0address: string;
+    token1address: string;
+    selectedFee?: number;
+  }) => Promise<any>;
+  makeChoice: (key: string) => void;
+}) {
   const [form] = Form.useForm<FieldType>();
   const [loading, setLoading] = useState(false);
   const onFinish: FormProps<FieldType>["onFinish"] = async (values) => {
     console.log("values", values);
-    // setLoading(true);
-    searchPool(values);
+    setLoading(true);
+    try {
+      const res = await searchPool(values);
+      if (res.exists) {
+        makeChoice("Reuse");
+      } else {
+        makeChoice("NotFound");
+      }
+      setLoading(false);
+    } catch (error) {
+      console.log("erorr", error);
+      setLoading(false);
+    }
   };
 
   const onFinishFailed: FormProps<FieldType>["onFinishFailed"] = () => {

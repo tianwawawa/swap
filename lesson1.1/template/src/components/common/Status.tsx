@@ -4,7 +4,6 @@ import { Droplets } from "lucide-react";
 export default function Status({ children }: { children: React.ReactNode }) {
   const { isConnected } = useAccount();
 
-  console.log("isConnected", isConnected);
   return (
     <div>
       {!isConnected ? (

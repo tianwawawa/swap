@@ -106,6 +106,7 @@ export default function AddLiquidity({
         token1address: poolInfo.token1,
         selectedFee: poolInfo.selectedFee,
       });
+      checkAllowance(form.getFieldsValue());
     }
   }, [isConfirmed]);
   const onFinish: FormProps<FieldType>["onFinish"] = async (values) => {
@@ -194,8 +195,45 @@ export default function AddLiquidity({
     } catch (error) {}
   };
   //池子存在 添加流动性
-  const addLiquidity = async () => {};
-  //池子不存在 创建池子并且添加流动性
+  const handleAddLiquidity = async () => {
+    try {
+      const amountwei0 = parseUnits(
+        form.getFieldValue("token0Price"),
+        token0Data.decimals
+      );
+      const amountwei1 = parseUnits(
+        form.getFieldValue("token0Price"),
+        token0Data.decimals
+      );
+
+      const [sortedToken0, sortedToken1] =
+        BigInt(poolInfo.token0) < BigInt(poolInfo.token1)
+          ? [poolInfo.token0, poolInfo.token1]
+          : [poolInfo.token1, poolInfo.token0];
+      const sortedAmount0 =
+        sortedToken0 === poolInfo.token0 ? amountwei0 : amountwei1;
+      const sortedAmount1 =
+        sortedToken1 === poolInfo.token1 ? amountwei1 : amountwei0;
+      // 调用positionManager的mint函数
+      writeContract({
+        address: CONTRACTS.POSITION_MANAGER as `0x${string}`,
+        abi: contractConfig.positionManager.abi,
+        functionName: "mint",
+        args: [
+          {
+            token0: sortedToken0 as `0x${string}`,
+            token1: sortedToken1 as `0x${string}`,
+            amount0Desired: sortedAmount0,
+            amount1Desired: sortedAmount1,
+            recipient: address,
+            index: poolInfo.index,
+            deadline: BigInt(Math.floor(Date.now() / 1000) + 1200),
+          },
+        ],
+      });
+    } catch (error) {}
+  };
+  //池子不存在 创建池子
   const createPoolAndAddLiquidity = async () => {
     try {
       setLoading(true);
@@ -207,11 +245,10 @@ export default function AddLiquidity({
         form.getFieldValue("token1Price"),
         token1Data.decimals
       );
-      const [sortedToken0, sortedToken1] = BigInt(
-        poolInfo.token0 < poolInfo.token1
-      )
-        ? [poolInfo.token0, poolInfo.token1]
-        : [poolInfo.token1, poolInfo.token0];
+      const [sortedToken0, sortedToken1] =
+        BigInt(poolInfo.token0) < BigInt(poolInfo.token1)
+          ? [poolInfo.token0, poolInfo.token1]
+          : [poolInfo.token1, poolInfo.token0];
       //计算初始价格
       const priceRatio = parseFloat(form.getFieldValue("initialPrice"));
       if (priceRatio <= 0 || !isFinite(priceRatio)) {
@@ -224,7 +261,7 @@ export default function AddLiquidity({
       if (sqrtPriceX96 === BigInt(0)) {
         return message.error("价格计算失败，请检查输入");
       }
-
+      //pool
       writeContract({
         address: CONTRACTS.POSITION_MANAGER as `0x${string}`,
         abi: contractConfig.poolManager.abi,
@@ -322,7 +359,7 @@ export default function AddLiquidity({
           ) : (
             !isCheck && (
               <Button
-                loading={loading}
+                loading={loading || isPending || isConfirming}
                 type="primary"
                 htmlType="submit"
                 size="large"
@@ -332,52 +369,52 @@ export default function AddLiquidity({
               </Button>
             )
           )}
-          {isCheck
-            ? approval0token && (
-                <Button
-                  loading={loading || isPending}
-                  onClick={() =>
-                    handleApprove(
-                      poolInfo.token0,
-                      form.getFieldValue("token0Price"),
-                      token0Data.decimals
-                    )
-                  }
-                  type="primary"
-                  className="w-full"
-                >
-                  授权{token0Data.symbol}
-                </Button>
-              )
-            : approval1token && (
-                <Button
-                  loading={loading || isPending}
-                  onClick={() =>
-                    handleApprove(
-                      poolInfo.token1,
-                      form.getFieldValue("token1Price"),
-                      token1Data.decimals
-                    )
-                  }
-                  type="primary"
-                  className="w-full"
-                >
-                  授权{token1Data.symbol}
-                </Button>
-              )}
-
-          {isCheck && approval0token && approval1token && (
-            <Button
-              onClick={
-                poolInfo.exists ? addLiquidity : createPoolAndAddLiquidity
-              }
-              loading={isPending}
-              type="primary"
-              className="w-full"
-            >
-              {poolInfo.exists ? "添加流动性" : "创建池子并添加流动性"}
-            </Button>
-          )}
+          {isCheck ? (
+            approval0token ? (
+              <Button
+                loading={loading || isPending || isConfirming}
+                onClick={() =>
+                  handleApprove(
+                    poolInfo.token0,
+                    form.getFieldValue("token0Price"),
+                    token0Data.decimals
+                  )
+                }
+                type="primary"
+                className="w-full"
+              >
+                授权{token0Data.symbol}
+              </Button>
+            ) : approval1token ? (
+              <Button
+                loading={loading || isPending || isConfirming}
+                onClick={() =>
+                  handleApprove(
+                    poolInfo.token1,
+                    form.getFieldValue("token1Price"),
+                    token1Data.decimals
+                  )
+                }
+                type="primary"
+                className="w-full"
+              >
+                授权{token1Data.symbol}
+              </Button>
+            ) : (
+              <Button
+                onClick={
+                  poolInfo.exists
+                    ? handleAddLiquidity
+                    : createPoolAndAddLiquidity
+                }
+                loading={loading || isPending || isConfirming}
+                type="primary"
+                className="w-full"
+              >
+                {poolInfo.exists ? "添加流动性" : "创建池子并添加流动性"}
+              </Button>
+            )
+          ) : null}
         </Form.Item>
       </Form>
     </div>
