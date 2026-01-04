@@ -46,6 +46,12 @@ export const TOKENS = {
     name: "TK",
     decimals: 18,
   },
+  USDC: {
+    address: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+    symbol: "USDC",
+    name: "USDC",
+    decimals: 6,
+  },
 } as const;
 export const tokenOptions = Object.entries(TOKENS).map(
   ([tokenKey, tokenInfo]) => {

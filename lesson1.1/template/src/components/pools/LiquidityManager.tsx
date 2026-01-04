@@ -159,6 +159,7 @@ export default function LiquidityManager() {
               token0Data={token0}
               token1Data={token1}
               makeChoice={makeChoice}
+              searchPool={searchPool}
             />
           )}
         </div>
