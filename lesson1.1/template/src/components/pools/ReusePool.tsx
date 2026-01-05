@@ -32,17 +32,9 @@ export default function ReusePool({
             使用此池子
           </Button>,
           <Button
-            key="create"
-            onClick={() => {
-              makeChoice("addLiquidity");
-            }}
-          >
-            创建新池子
-          </Button>,
-          <Button
             key="reset"
             onClick={() => {
-              makeChoice("Add");
+              makeChoice("addLiquidity");
             }}
           >
             重新选择

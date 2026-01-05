@@ -6,26 +6,23 @@ import {
   useBalance,
   useWriteContract,
   useWaitForTransactionReceipt,
-  useConnect,
-  useDisconnect,
 } from "wagmi";
 import { CONTRACTS } from "@/lib/constants";
 import { parseUnits, formatUnits } from "viem";
 import type { FormProps } from "antd";
 import type { PoolInfo } from "@/types/poolType";
 import {
-  cn,
-  formatTokenAmount,
-  parseInputAmount,
   shortenAddress,
 } from "@/lib/utils";
 import { ERC20_ABI, contractConfig } from "@/lib/contracts";
-import { parse } from "path";
+
 type FieldType = {
   token0Price: string;
   token1Price: string;
   initialPrice: string;
+  selectedFee: string;
 };
+
 export default function AddLiquidity({
   poolInfo,
   token0Data,
@@ -35,7 +32,7 @@ export default function AddLiquidity({
   poolInfo: PoolInfo;
   token0Data: any;
   token1Data: any;
-  makeChoice: (key: string) => void;
+  makeChoice: (key: string) => void; // 注意：你原代码漏了这个prop的定义
   searchPool: ({
     token0address,
     token1address,
@@ -46,8 +43,7 @@ export default function AddLiquidity({
     selectedFee?: number;
   }) => Promise<void>;
 }) {
-  console.log("poolinfo-----------", poolInfo);
-  const [form] = Form.useForm();
+  const [form] = Form.useForm<FieldType>(); // 增加类型定义
   const [messageApi, contextHolder] = message.useMessage();
   const token0PriceChanged = Form.useWatch("token0Price", form);
   const [loading, setLoading] = useState(false);
@@ -56,6 +52,7 @@ export default function AddLiquidity({
   const [approval1token, setApproval1token] = useState(false);
   const [isCheck, setIsCheck] = useState(false);
   const { writeContract, data: hash, isPending } = useWriteContract();
+  console.log('hash', hash)
   // 监听某笔交易哈希，直到它在链上被打包并确认，返回收据（receipt）和状态。
   const { isLoading: isConfirming, isSuccess: isConfirmed } =
     useWaitForTransactionReceipt({
@@ -108,14 +105,11 @@ export default function AddLiquidity({
       });
       checkAllowance(form.getFieldsValue());
     }
-  }, [isConfirmed]);
+  }, [isConfirmed, form.getFieldValue('token0Price')]);
   const onFinish: FormProps<FieldType>["onFinish"] = async (values) => {
     await checkAllowance(values);
   };
 
-  const onFinishFailed: FormProps<FieldType>["onFinishFailed"] = () => {
-    // setStage("input")
-  };
   const checkAllowance = async (values: FieldType) => {
     try {
       setLoading(true);
@@ -196,13 +190,15 @@ export default function AddLiquidity({
   //池子存在 添加流动性
   const handleAddLiquidity = async () => {
     try {
+      setLoading(true)
+      await checkAllowance(form.getFieldsValue())
       const amountwei0 = parseUnits(
         form.getFieldValue("token0Price"),
         token0Data.decimals
       );
       const amountwei1 = parseUnits(
-        form.getFieldValue("token0Price"),
-        token0Data.decimals
+        form.getFieldValue("token1Price"),
+        token1Data.decimals
       );
 
       const [sortedToken0, sortedToken1] =
@@ -214,7 +210,7 @@ export default function AddLiquidity({
       const sortedAmount1 =
         sortedToken1 === poolInfo.token1 ? amountwei1 : amountwei0;
       // 调用positionManager的mint函数
-      writeContract({
+      await writeContract({
         address: CONTRACTS.POSITION_MANAGER as `0x${string}`,
         abi: contractConfig.positionManager.abi,
         functionName: "mint",
@@ -225,12 +221,17 @@ export default function AddLiquidity({
             amount0Desired: sortedAmount0,
             amount1Desired: sortedAmount1,
             recipient: address,
-            index: poolInfo.index,
+            index: poolInfo?.poolIndex,
             deadline: BigInt(Math.floor(Date.now() / 1000) + 1200),
           },
         ],
       });
-    } catch (error) {}
+    } catch (error) {
+      console.log('error', error)
+    }
+    finally {
+      setLoading(false)
+    }
   };
   //池子不存在 创建池子
   const createPoolAndAddLiquidity = async () => {
@@ -263,23 +264,26 @@ export default function AddLiquidity({
       }
       //pool
       writeContract({
-        address: CONTRACTS.POSITION_MANAGER as `0x${string}`,
+        address: CONTRACTS.POOL_MANAGER as `0x${string}`,
         abi: contractConfig.poolManager.abi,
         functionName: "createAndInitializePoolIfNecessary",
         args: [
           {
             token0: sortedToken0 as `0x${string}`,
             token1: sortedToken1 as `0x${string}`,
-            fee: form.getFieldValue("selectedFee"),
-            tickLower: -887272, // 全范围
+            fee: Number(form.getFieldValue('selectedFee') || 500),
+            tickLower: -887272,
             tickUpper: 887272,
             sqrtPriceX96,
           },
         ],
       });
+      
+      messageApi.success("创建池子交易已提交，请等待确认");
       setLoading(false);
     } catch (error) {
-      console.error("创建池子API错误:", error);
+      console.error("创建池子错误:", error);
+      messageApi.error(`创建池子失败: ${(error as Error).message}`);
       setLoading(false);
     }
   };
@@ -288,7 +292,7 @@ export default function AddLiquidity({
     <div>
       {contextHolder}
       <p>
-        已连接: <span>{address}</span>
+        已连接: <span>{address ? shortenAddress(address) : "未连接"}</span>
       </p>
       <div>
         <p>池子地址：{poolInfo.poolAddress || "-"}</p>
@@ -298,7 +302,6 @@ export default function AddLiquidity({
         form={form}
         layout="vertical"
         onFinish={onFinish}
-        onFinishFailed={onFinishFailed}
         autoComplete="off"
       >
         <Form.Item label="费率" name="selectedFee">
