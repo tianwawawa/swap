@@ -53,6 +53,12 @@ export const TOKENS = {
     name: "USDC",
     decimals: 6,
   },
+  AE: {
+    address: "0x1e1a34b1bcac1fb4410e696efe75fbb73a81e8e6",
+    symbol: "AE",
+    name: "AE",
+    decimals: 6,
+  },
 } as const;
 export const tokenOptions = Object.entries(TOKENS).map(
   ([tokenKey, tokenInfo]) => {

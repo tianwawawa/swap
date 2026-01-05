@@ -172,7 +172,6 @@ export default function AddLiquidity({
         functionName: "approve",
         args: [CONTRACTS.POSITION_MANAGER, amountWei],
       });
-      checkAllowance(form.getFieldsValue());
       setLoading(false);
     } catch (error) {
       console.error("授权API错误:", error);
@@ -249,6 +248,7 @@ export default function AddLiquidity({
         BigInt(poolInfo.token0) < BigInt(poolInfo.token1)
           ? [poolInfo.token0, poolInfo.token1]
           : [poolInfo.token1, poolInfo.token0];
+      console.log("排序", sortedToken0, sortedToken1);
       //计算初始价格
       const priceRatio = parseFloat(form.getFieldValue("initialPrice"));
       if (priceRatio <= 0 || !isFinite(priceRatio)) {
