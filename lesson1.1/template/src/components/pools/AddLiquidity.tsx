@@ -71,10 +71,10 @@ export default function AddLiquidity({
       enabled: !!poolInfo.token1,
     },
   };
-  if (token0Data.symbol !== "ETH") {
+  if (token0Data?.symbol !== "ETH") {
     params0.token = poolInfo.token0 as `0x${string}`;
   }
-  if (token1Data.symbol !== "ETH") {
+  if (token1Data?.symbol !== "ETH") {
     params1.token = poolInfo.token1 as `0x${string}`;
   }
   //代币0的余额
@@ -320,7 +320,7 @@ export default function AddLiquidity({
         <Form.Item
           label="初始价格"
           required={true}
-          extra={` 设置 ${token0Data.symbol} 与 ${token1Data.symbol} 的初始价格比率`}
+          extra={` 设置 ${token0Data?.symbol} 与 ${token1Data.symbol} 的初始价格比率`}
         >
           <div className="flex items-baseline">
             1 {token0Data.symbol} =
