@@ -34,7 +34,7 @@ export default function ReusePool({
           <Button
             key="reset"
             onClick={() => {
-              makeChoice("addLiquidity");
+              makeChoice("choosPair");
             }}
           >
             重新选择
